@@ -465,6 +465,7 @@ function handleConnectivity(ok){
     if(!testing) setStatus('on', 'النت شغال');
   }
   lastCheck = now;
+  renderReport();
   var base = $('testNote').textContent.split(' · آخر فحص')[0];
   $('testNote').textContent = base + ' · آخر فحص للاتصال: ' + fmtTime(now);
 }
@@ -803,7 +804,14 @@ renderOutages();
 drawChart();
 renderReport();
 var _last = data.tests[data.tests.length - 1];
-if(_last) setGauge(fmtSpeed(_last.down), 'آخر قياس · ' + fmtTime(_last.t), 1); else setGauge('—', 'جاهز للفحص', 0);
+if(_last){
+  setGauge(fmtSpeed(_last.down), 'آخر قياس · ' + fmtTime(_last.t), 1);
+  $('nDown').innerHTML = fmtSpeed(_last.down) + '<small>ميجا</small>';
+  $('nUp').innerHTML = (_last.up ? fmtSpeed(_last.up) : '—') + '<small>ميجا</small>';
+  $('nPing').innerHTML = (_last.ping != null ? n0(_last.ping) : '—') + '<small>م.ث</small>';
+} else {
+  setGauge('—', 'جاهز للفحص', 0);
+}
 initEvents();
 checkNow(false);
 })();
