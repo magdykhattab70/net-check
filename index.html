@@ -293,14 +293,21 @@ function fmtSpeed(v){ if(!isFinite(v)||v<=0) return '—'; return v>=100 ? n0(v)
 function fmtTime(ts){ return new Date(ts).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}); }
 function fmtDate(ts){ return new Date(ts).toLocaleDateString('ar-EG',{day:'numeric',month:'numeric'}); }
 function fmtFull(ts){ return new Date(ts).toLocaleDateString('ar-EG',{weekday:'short',day:'numeric',month:'numeric'}) + ' · ' + fmtTime(ts); }
+function plural(n, one, two, few, many){
+  if(n === 1) return one;
+  if(n === 2) return two;
+  if(n >= 3 && n <= 10) return few;
+  return many;
+}
 function fmtDur(ms){
   if(ms == null) return '';
   var s = Math.round(ms/1000);
-  if(s < 60) return n0(s) + ' ثانية';
+  var sec = function(x){ return n0(x) + ' ' + plural(x, 'ثانية', 'ثانيتين', 'ثواني', 'ثانية'); };
+  if(s < 60) return sec(s);
   var m = Math.floor(s/60), r = s%60;
-  if(m < 60) return n0(m) + ' دقيقة' + (r ? ' و' + n0(r) + ' ثانية' : '');
+  if(m < 60) return n0(m) + ' ' + plural(m, 'دقيقة', 'دقيقتين', 'دقايق', 'دقيقة') + (r ? ' و' + sec(r) : '');
   var h = Math.floor(m/60); m = m%60;
-  return n0(h) + ' ساعة' + (m ? ' و' + n0(m) + ' دقيقة' : '');
+  return n0(h) + ' ' + plural(h, 'ساعة', 'ساعتين', 'ساعات', 'ساعة') + (m ? ' و' + n0(m) + ' ' + plural(m, 'دقيقة', 'دقيقتين', 'دقايق', 'دقيقة') : '');
 }
 function dayKey(ts){ var d=new Date(ts); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
 
@@ -742,7 +749,7 @@ function buildReport(){
   }
   var totalMs = 0;
   outs.forEach(function(o){ totalMs += (o.e == null ? Date.now() : o.e) - o.s; });
-  lines.push('انقطاعات مسجّلة والصفحة مفتوحة: ' + n0(outs.length) + ' مرة' + (totalMs ? ' · إجمالي ' + fmtDur(totalMs) : ''));
+  lines.push('انقطاعات مسجّلة والصفحة مفتوحة: ' + n0(outs.length) + ' ' + plural(outs.length, 'مرة', 'مرتين', 'مرات', 'مرة') + (totalMs ? ' · إجمالي ' + fmtDur(totalMs) : ''));
   lines.push('(ده اللي اتسجل وقت ما الصفحة كانت مفتوحة وفي المقدمة بس — الآيفون بيوقف التابات في الخلفية)');
   outs.slice(-8).reverse().forEach(function(o){
     lines.push('• ' + fmtFull(o.s) + ' — ' + (o.e == null ? 'مستمر' : fmtDur(o.e - o.s)));
