@@ -1,0 +1,812 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070b12">
+<title>فحص النت في البيت</title>
+<style>
+:root{
+  --bg:#070b12;
+  --card:#111a26;
+  --card2:#0d1520;
+  --line:rgba(255,255,255,.075);
+  --txt:#eaf1f8;
+  --mut:#8fa3b8;
+  --teal:#2dd4bf;
+  --blue:#60a5fa;
+  --amber:#fbbf24;
+  --red:#f87171;
+  --purple:#a78bfa;
+  --r:24px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(900px 500px at 85% -10%, rgba(45,212,191,.13), transparent 60%),
+    radial-gradient(700px 420px at 0% 12%, rgba(96,165,250,.11), transparent 60%),
+    radial-gradient(600px 500px at 50% 105%, rgba(167,139,250,.08), transparent 60%),
+    var(--bg);
+  color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Arabic","Segoe UI",Tahoma,"Helvetica Neue",Arial,sans-serif;
+  font-size:15px;line-height:1.55;
+  min-height:100vh;
+  padding:0 0 40px;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:480px;margin:0 auto;padding:18px 16px 0}
+header.top{padding:6px 4px 14px}
+h1{font-size:25px;line-height:1.25;margin:0 0 6px;font-weight:800;letter-spacing:-.2px}
+.sub{color:var(--mut);font-size:13.5px;margin:0}
+.pill{display:inline-flex;align-items:center;gap:7px;margin-top:12px;padding:7px 13px;border-radius:999px;
+  background:rgba(255,255,255,.05);border:1px solid var(--line);font-size:13px;font-weight:600}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--mut);box-shadow:0 0 0 4px rgba(143,163,184,.12)}
+.dot.on{background:var(--teal);box-shadow:0 0 0 4px rgba(45,212,191,.16)}
+.dot.off{background:var(--red);box-shadow:0 0 0 4px rgba(248,113,113,.16)}
+.dot.busy{background:var(--amber);box-shadow:0 0 0 4px rgba(251,191,36,.16)}
+.card{
+  position:relative;background:linear-gradient(165deg,var(--card),var(--card2));
+  border:1px solid var(--line);border-radius:var(--r);
+  padding:18px 16px;margin:0 0 14px;
+  box-shadow:0 22px 44px -30px #000, inset 0 1px 0 rgba(255,255,255,.055);
+  overflow:hidden;
+}
+.card h2{font-size:15.5px;margin:0 0 4px;font-weight:750;display:flex;align-items:center;gap:9px}
+.card .hint{color:var(--mut);font-size:12.5px;margin:0 0 14px}
+.ico{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;flex:0 0 auto;
+  background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.03));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28), 0 6px 12px -8px #000}
+.ico svg{width:17px;height:17px;display:block}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
+.tile{background:linear-gradient(160deg,var(--card),var(--card2));border:1px solid var(--line);
+  border-radius:20px;padding:13px 13px 12px;box-shadow:0 16px 30px -26px #000, inset 0 1px 0 rgba(255,255,255,.05)}
+.tile .k{font-size:11.5px;color:var(--mut);margin:0 0 5px;font-weight:600}
+.tile .v{font-size:20px;font-weight:800;letter-spacing:-.3px;line-height:1.2}
+.tile .v small{font-size:11.5px;font-weight:600;color:var(--mut);margin-inline-start:4px}
+.tile.t1{background:linear-gradient(160deg,rgba(45,212,191,.14),rgba(17,26,38,.9))}
+.tile.t2{background:linear-gradient(160deg,rgba(96,165,250,.13),rgba(17,26,38,.9))}
+.tile.t3{background:linear-gradient(160deg,rgba(251,191,36,.12),rgba(17,26,38,.9))}
+.tile.t4{background:linear-gradient(160deg,rgba(248,113,113,.13),rgba(17,26,38,.9))}
+.gauge{position:relative;width:190px;height:190px;margin:6px auto 4px}
+.gauge svg{width:100%;height:100%;display:block}
+.gauge .track{fill:none;stroke:rgba(255,255,255,.07);stroke-width:11}
+.gauge .prog{fill:none;stroke:url(#g1);stroke-width:11;stroke-linecap:round;
+  stroke-dasharray:326.7;stroke-dashoffset:326.7;transition:stroke-dashoffset .45s ease}
+.gauge-mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.gauge-mid .big{font-size:33px;font-weight:850;letter-spacing:-1px;line-height:1}
+.gauge-mid .big small{font-size:12px;font-weight:650;color:var(--mut);display:block;margin-top:5px;letter-spacing:0}
+.gauge-mid .lab{font-size:12.5px;color:var(--mut);font-weight:600;margin-top:7px;text-align:center;padding:0 12px}
+.hero{padding-top:20px;background:linear-gradient(170deg,rgba(45,212,191,.16),rgba(96,165,250,.09) 45%,rgba(17,26,38,.95) 85%)}
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
+  min-height:54px;border:0;border-radius:18px;cursor:pointer;
+  font-family:inherit;font-size:16px;font-weight:800;color:#04211f;
+  background:linear-gradient(180deg,#5eead4,#22b8a6);
+  box-shadow:0 14px 26px -14px rgba(45,212,191,.75), inset 0 1px 0 rgba(255,255,255,.5), inset 0 -2px 0 rgba(0,0,0,.16);
+  transition:transform .12s ease, filter .15s ease;
+  text-decoration:none;
+}
+.btn:active{transform:translateY(1px) scale(.995);filter:brightness(.97)}
+.btn.ghost{background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.045));color:var(--txt);
+  border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 12px 22px -18px #000}
+.btn.small{min-height:46px;font-size:14px;border-radius:15px}
+.btn:disabled{opacity:.5;filter:grayscale(.2)}
+.btnrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.nums{display:flex;justify-content:center;gap:22px;margin:14px 0 2px}
+.nums div{text-align:center}
+.nums .n{font-size:19px;font-weight:800;letter-spacing:-.3px;white-space:nowrap}
+.nums .n small{font-size:11px;color:var(--mut);font-weight:600;margin-inline-start:5px}
+.nums .k{font-size:11.5px;color:var(--mut);font-weight:600;margin-top:2px}
+.chartbox{position:relative;margin-top:4px}
+canvas{width:100%;height:190px;display:block;border-radius:14px}
+.legend{display:flex;gap:16px;justify-content:center;margin-top:10px;font-size:12px;color:var(--mut);font-weight:600}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-inline-end:5px}
+.seg{display:flex;gap:6px;background:rgba(255,255,255,.045);border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:14px}
+.seg button{flex:1;border:0;background:transparent;color:var(--mut);font-family:inherit;font-size:12.5px;font-weight:700;
+  padding:9px 4px;border-radius:11px;cursor:pointer}
+.seg button.on{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.07));color:var(--txt);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18), 0 6px 12px -10px #000}
+.list{display:flex;flex-direction:column;gap:8px;margin-top:2px}
+.row{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:15px;background:rgba(255,255,255,.035);
+  border:1px solid rgba(255,255,255,.05)}
+.row .rdot{width:8px;height:8px;border-radius:50%;background:var(--red);flex:0 0 auto;box-shadow:0 0 0 3px rgba(248,113,113,.14)}
+.row .rdot.live{background:var(--amber);box-shadow:0 0 0 3px rgba(251,191,36,.16)}
+.row .rt{flex:1;font-size:13px;font-weight:650}
+.row .rd{font-size:12px;color:var(--mut);font-weight:600;font-variant-numeric:tabular-nums}
+.empty{color:var(--mut);font-size:13px;text-align:center;padding:18px 6px;border-radius:16px;
+  background:rgba(255,255,255,.03);border:1px dashed rgba(255,255,255,.09)}
+pre.report{white-space:pre-wrap;word-break:break-word;font-family:inherit;font-size:12.5px;line-height:1.75;
+  color:#d5e2ee;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.06);border-radius:16px;
+  padding:13px;margin:0 0 12px;max-height:260px;overflow:auto}
+.note{color:var(--mut);font-size:11.5px;line-height:1.65;margin:10px 2px 0}
+.warn{display:none;margin:0 0 14px;padding:12px 13px;border-radius:16px;font-size:12.5px;line-height:1.6;
+  background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.25);color:#fde68a}
+.warn.show{display:block}
+footer{color:var(--mut);font-size:11.5px;text-align:center;padding:14px 8px 6px;line-height:1.7}
+.tiny{font-size:11.5px;color:var(--mut);margin:8px 2px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <h1>فحص النت في البيت</h1>
+    <p class="sub">قيس سرعة الخط، سجّل الانقطاعات، وطلّع تقرير يثبت بيه المشكلة.</p>
+    <div class="pill"><span class="dot" id="statusDot"></span><span id="statusText">بنتأكد من الاتصال…</span></div>
+  </header>
+
+  <div class="warn" id="storageWarn"></div>
+
+  <section class="tiles" aria-label="الملخص">
+    <div class="tile t1"><p class="k">آخر قياس</p><div class="v" id="tLast">—</div></div>
+    <div class="tile t2"><p class="k">أعلى تنزيل</p><div class="v" id="tBest">—</div></div>
+    <div class="tile t3"><p class="k">أقل تنزيل</p><div class="v" id="tWorst">—</div></div>
+    <div class="tile t4"><p class="k">انقطاعات</p><div class="v" id="tOut">٠</div></div>
+  </section>
+
+  <section class="card hero">
+    <h2><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#5eead4" stroke-width="2.2" stroke-linecap="round"><path d="M12 21a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"/><path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M2 8.8a15 15 0 0 1 20 0"/></svg></span>قياس السرعة</h2>
+    <p class="hint">بياخد حوالي ٢٠ ثانية. اقفل تحميل الملفات وخلّي الموبايل جنب الراوتر.</p>
+
+    <div class="gauge">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#5eead4"/><stop offset=".55" stop-color="#38bdf8"/><stop offset="1" stop-color="#818cf8"/>
+        </linearGradient></defs>
+        <circle class="track" cx="60" cy="60" r="52"/>
+        <circle class="prog" id="ring" cx="60" cy="60" r="52" transform="rotate(-90 60 60)"/>
+      </svg>
+      <div class="gauge-mid">
+        <div class="big" id="gaugeVal">—</div>
+        <div class="lab" id="gaugeLab">جاهز للفحص</div>
+      </div>
+    </div>
+
+    <div class="nums">
+      <div><div class="n" id="nDown">—<small>ميجا</small></div><div class="k">تنزيل</div></div>
+      <div><div class="n" id="nUp">—<small>ميجا</small></div><div class="k">رفع</div></div>
+      <div><div class="n" id="nPing">—<small>م.ث</small></div><div class="k">التأخير</div></div>
+    </div>
+
+    <button class="btn" id="startBtn" type="button">
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#04211f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11l-1 8.5 8.5-11.5H12l1-8.5Z"/></svg>
+      ابدأ الفحص
+    </button>
+    <p class="tiny" id="testNote">آخر فحص: —</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#93c5fd" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 4-6"/></svg></span>الجراف</h2>
+    <p class="hint">كل قياس بيتحفظ في المتصفح، والجراف بيرسمه على التاريخ.</p>
+    <div class="seg" id="rangeSeg">
+      <button type="button" data-days="7" class="on">٧ أيام</button>
+      <button type="button" data-days="30">٣٠ يوم</button>
+      <button type="button" data-days="0">كله</button>
+    </div>
+    <div class="chartbox"><canvas id="chart" width="900" height="380"></canvas></div>
+    <div class="legend"><span><i style="background:#2dd4bf"></i>تنزيل</span><span><i style="background:#60a5fa"></i>رفع</span></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 2.4 17.4A2 2 0 0 0 4.1 20.4h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg></span>الانقطاعات</h2>
+    <p class="hint">الصفحة بتتأكد إن النت شغال كل ما تفتحها، وكل ٣٠ ثانية وهي مفتوحة.</p>
+    <div class="list" id="outList"></div>
+    <div class="btnrow">
+      <button class="btn ghost small" id="checkBtn" type="button">افحص دلوقتي</button>
+      <button class="btn ghost small" id="clearOutBtn" type="button">فضّي السجل</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#c4b5fd" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="9" width="19" height="8" rx="2.5"/><path d="M6.5 9V7a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v2"/><path d="M7 13h.01M11 13h.01"/></svg></span>الأجهزة المتصلة</h2>
+    <p class="hint">قايمة الأجهزة موجودة في صفحة الراوتر نفسه. الزرار ده بيفتحها في تاب جديد.</p>
+    <a class="btn ghost" href="http://192.168.1.1" target="_blank" rel="noopener noreferrer">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#eaf1f8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M19 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4"/></svg>
+      افتح صفحة الراوتر ١٩٢.١٦٨.١.١
+    </a>
+    <p class="note">لو مفتحتش، اكتب <b>192.168.1.1</b> في المتصفح. الصفحة دي مش بتعرف مين متصل ولا استهلاك كل جهاز — الراوتر هو اللي بيوريك كده.</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#fcd34d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7l-5-5Z"/><path d="M14 2v5h5"/><path d="M9 13h6M9 17h4"/></svg></span>تقرير لشركة وي</h2>
+    <p class="hint">ملخص جاهز من القياسات اللي عندك، تقدر تبعته أو تنسخه.</p>
+    <pre class="report" id="reportText">لسه مفيش قياسات. اعمل فحص الأول.</pre>
+    <div class="btnrow">
+      <button class="btn small" id="copyBtn" type="button">انسخ التقرير</button>
+      <button class="btn ghost small" id="csvBtn" type="button">نزّل CSV</button>
+    </div>
+    <p class="note">التقرير بيتكوّن من القياسات المحفوظة على الجهاز ده بس.</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#8fa3b8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg></span>ملاحظات</h2>
+    <p class="note" style="margin-top:0">القياس تقديري من المتصفح، وممكن يختلف شوية عن تطبيق Speedtest. اللي بيفرق في الشكوى هو التكرار: قياس كل يوم في نفس الوقت، وسجل الانقطاعات.</p>
+    <p class="note">الانقطاع بيتسجل وقت ما الصفحة مفتوحة (فحص كل ٣٠ ثانية). لو النت قطع والصفحة مقفولة، مش هيتسجل — فسيبها مفتوحة في تاب وانت في البيت.</p>
+    <p class="note">البيانات متخزنة على الموبايل نفسه (localStorage) ومش بتطلع لأي حد. لو مسحت بيانات المتصفح بتتمسح معاها.</p>
+    <button class="btn ghost small" id="wipeBtn" type="button" style="margin-top:12px">امسح كل البيانات</button>
+  </section>
+
+  <footer>
+    بيتفتح من موبايلك على واي فاي البيت · مجاني بالكامل
+  </footer>
+</div>
+<script>
+(function(){
+"use strict";
+var $ = function(id){ return document.getElementById(id); };
+var KEY = 'netCheck.v1';
+var MAX_TESTS = 1200;
+
+/* ---------- helpers ---------- */
+function n0(v){ return Number(v).toLocaleString('ar-EG',{maximumFractionDigits:0,useGrouping:false}); }
+function n1(v){ return Number(v).toLocaleString('ar-EG',{minimumFractionDigits:1,maximumFractionDigits:1,useGrouping:false}); }
+function fmtSpeed(v){ if(!isFinite(v)||v<=0) return '—'; return v>=100 ? n0(v) : n1(v); }
+function fmtTime(ts){ return new Date(ts).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}); }
+function fmtDate(ts){ return new Date(ts).toLocaleDateString('ar-EG',{day:'numeric',month:'numeric'}); }
+function fmtFull(ts){ return new Date(ts).toLocaleDateString('ar-EG',{weekday:'short',day:'numeric',month:'numeric'}) + ' · ' + fmtTime(ts); }
+function fmtDur(ms){
+  if(ms == null) return '';
+  var s = Math.round(ms/1000);
+  if(s < 60) return n0(s) + ' ثانية';
+  var m = Math.floor(s/60), r = s%60;
+  if(m < 60) return n0(m) + ' دقيقة' + (r ? ' و' + n0(r) + ' ثانية' : '');
+  var h = Math.floor(m/60); m = m%60;
+  return n0(h) + ' ساعة' + (m ? ' و' + n0(m) + ' دقيقة' : '');
+}
+function dayKey(ts){ var d=new Date(ts); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
+
+/* ---------- storage ---------- */
+var storageOK = true;
+var data = { tests: [], outages: [] };
+
+function probeStorage(){
+  try { localStorage.setItem(KEY + '.probe','1'); localStorage.removeItem(KEY + '.probe'); return true; }
+  catch(e){ return false; }
+}
+function loadData(){
+  storageOK = probeStorage();
+  if(!storageOK){ showStorageWarn(); return; }
+  try{
+    var raw = localStorage.getItem(KEY);
+    if(raw){
+      var p = JSON.parse(raw);
+      if(p && Array.isArray(p.tests)) data.tests = p.tests;
+      if(p && Array.isArray(p.outages)) data.outages = p.outages;
+    }
+  }catch(e){}
+}
+function saveData(){
+  if(!storageOK) return;
+  if(data.tests.length > MAX_TESTS) data.tests = data.tests.slice(-MAX_TESTS);
+  if(data.outages.length > 400) data.outages = data.outages.slice(-400);
+  try { localStorage.setItem(KEY, JSON.stringify(data)); }
+  catch(e){ storageOK = false; showStorageWarn(); }
+}
+function showStorageWarn(){
+  var w = $('storageWarn');
+  w.className = 'warn show';
+  w.textContent = 'المتصفح ده مش بيسمح بالحفظ، فالقياسات هتضيع لما تقفل الصفحة. افتح الصفحة من لينك https (أو أضفها للشاشة الرئيسية) عشان التاريخ يتحفظ.';
+}
+
+/* ---------- summary ---------- */
+function summary(){
+  var withDown = data.tests.filter(function(t){ return t.down > 0; });
+  var last = data.tests[data.tests.length - 1] || null;
+  var best = null, worst = null;
+  withDown.forEach(function(t){
+    if(best === null || t.down > best) best = t.down;
+    if(worst === null || t.down < worst) worst = t.down;
+  });
+  $('tLast').innerHTML = last ? (fmtSpeed(last.down) + '<small>ميجا</small>') : '—';
+  $('tBest').innerHTML = best !== null ? (fmtSpeed(best) + '<small>ميجا</small>') : '—';
+  $('tWorst').innerHTML = worst !== null ? (fmtSpeed(worst) + '<small>ميجا</small>') : '—';
+  $('tOut').innerHTML = data.outages.length ? n0(data.outages.length) : '٠';
+  $('testNote').textContent = last ? ('آخر فحص: ' + fmtFull(last.t)) : 'آخر فحص: لسه مفيش';
+}
+
+/* ---------- outages ---------- */
+function renderOutages(){
+  var box = $('outList');
+  box.innerHTML = '';
+  var list = data.outages.slice().reverse().slice(0, 12);
+  if(!list.length){
+    box.innerHTML = '<div class="empty">مفيش انقطاعات مسجّلة. يا رب يفضل كده.</div>';
+    return;
+  }
+  list.forEach(function(o){
+    var live = (o.e == null);
+    var row = document.createElement('div');
+    row.className = 'row';
+    var dur = live ? (Date.now() - o.s) : (o.e - o.s);
+    row.innerHTML = '<span class="rdot' + (live ? ' live' : '') + '"></span>' +
+      '<span class="rt">' + fmtFull(o.s) + '</span>' +
+      '<span class="rd">' + (live ? 'مستمر · ' : '') + fmtDur(dur) + '</span>';
+    box.appendChild(row);
+  });
+  if(data.outages.length > 12){
+    var more = document.createElement('p');
+    more.className = 'tiny';
+    more.style.textAlign = 'center';
+    more.textContent = 'وباقي ' + n0(data.outages.length - 12) + ' انقطاع في السجل.';
+    box.appendChild(more);
+  }
+}
+
+/* ---------- chart ---------- */
+var chartDays = 7;
+var cv = $('chart'), cx = cv.getContext('2d');
+
+function sizeCanvas(){
+  var rect = cv.getBoundingClientRect();
+  var w = Math.max(260, Math.round(rect.width));
+  var h = 190;
+  var dpr = Math.min(window.devicePixelRatio || 1, 3);
+  cv.width = Math.round(w * dpr);
+  cv.height = Math.round(h * dpr);
+  cv.style.height = h + 'px';
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { w: w, h: h };
+}
+
+function drawChart(){
+  var size = sizeCanvas();
+  var W = size.w, H = size.h;
+  cx.clearRect(0, 0, W, H);
+
+  var cutoff = chartDays ? (Date.now() - chartDays * 864e5) : 0;
+  var pts = data.tests.filter(function(t){ return t.t >= cutoff && t.down > 0; });
+  var pad = { l: 36, r: 12, t: 14, b: 26 };
+  var iw = W - pad.l - pad.r, ih = H - pad.t - pad.b;
+
+  if(pts.length === 0){
+    cx.fillStyle = 'rgba(143,163,184,.85)';
+    cx.font = '600 13px -apple-system,"SF Arabic",Tahoma,sans-serif';
+    cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    cx.fillText('لسه مفيش قياسات في الفترة دي', W/2, H/2);
+    return;
+  }
+
+  var vals = [];
+  pts.forEach(function(p){ vals.push(p.down || 0); if(p.up) vals.push(p.up); });
+  vals.sort(function(a, b){ return a - b; });
+  var p90 = vals[Math.floor((vals.length - 1) * 0.9)] || 10;
+  var maxV = Math.ceil(Math.max(p90 * 1.25, 5) / 5) * 5;
+
+  var t0 = pts[0].t, t1 = pts[pts.length-1].t;
+  var span = Math.max(t1 - t0, 1);
+  function X(t){ return pts.length === 1 ? pad.l + iw/2 : pad.l + (t - t0) / span * iw; }
+  function Y(v){ return pad.t + ih - Math.min(v / maxV, 1) * ih; }
+
+  // grid
+  cx.strokeStyle = 'rgba(255,255,255,.07)';
+  cx.lineWidth = 1;
+  cx.font = '600 10px -apple-system,"SF Arabic",Tahoma,sans-serif';
+  cx.fillStyle = 'rgba(143,163,184,.75)';
+  cx.textAlign = 'left'; cx.textBaseline = 'middle';
+  for(var g = 0; g <= 4; g++){
+    var v = maxV * g / 4, y = Y(v);
+    cx.beginPath(); cx.moveTo(pad.l, y); cx.lineTo(W - pad.r, y); cx.stroke();
+    cx.fillText(n0(v), 4, y);
+  }
+
+  // download area
+  var grad = cx.createLinearGradient(0, pad.t, 0, pad.t + ih);
+  grad.addColorStop(0, 'rgba(45,212,191,.28)');
+  grad.addColorStop(1, 'rgba(45,212,191,0)');
+  cx.beginPath();
+  cx.moveTo(X(pts[0].t), pad.t + ih);
+  pts.forEach(function(p){ cx.lineTo(X(p.t), Y(p.down)); });
+  cx.lineTo(X(pts[pts.length-1].t), pad.t + ih);
+  cx.closePath();
+  cx.fillStyle = grad; cx.fill();
+
+  function line(key, color){
+    cx.beginPath();
+    cx.strokeStyle = color;
+    cx.lineWidth = 2.4;
+    cx.lineJoin = 'round'; cx.lineCap = 'round';
+    pts.forEach(function(p, i){
+      var x = X(p.t), y = Y(p[key] || 0);
+      if(i === 0) cx.moveTo(x, y); else cx.lineTo(x, y);
+    });
+    cx.stroke();
+    cx.fillStyle = color;
+    pts.forEach(function(p){
+      cx.beginPath(); cx.arc(X(p.t), Y(p[key] || 0), 3, 0, Math.PI*2); cx.fill();
+    });
+  }
+  line('down', '#2dd4bf');
+  line('up', '#60a5fa');
+
+  // x labels
+  cx.fillStyle = 'rgba(143,163,184,.75)';
+  cx.textAlign = 'center'; cx.textBaseline = 'top';
+  var marks = pts.length === 1 ? [pts[0]] : [pts[0], pts[Math.floor((pts.length-1)/2)], pts[pts.length-1]];
+  var seen = {};
+  marks.forEach(function(p){
+    var k = dayKey(p.t);
+    if(seen[k]) return; seen[k] = 1;
+    cx.fillText(fmtDate(p.t), X(p.t), pad.t + ih + 8);
+  });
+}
+
+/* ---------- status ---------- */
+var lastCheck = null;
+function setStatus(kind, text){
+  var d = $('statusDot');
+  d.className = 'dot' + (kind === 'on' ? ' on' : kind === 'off' ? ' off' : kind === 'busy' ? ' busy' : '');
+  $('statusText').textContent = text;
+}
+
+/* ---------- connectivity ---------- */
+function netCheck(timeoutMs){
+  var ctl = new AbortController();
+  var timer = setTimeout(function(){ ctl.abort(); }, timeoutMs || 7000);
+  return fetch('https://speed.cloudflare.com/__down?bytes=1&r=' + Math.random(),
+      { cache: 'no-store', signal: ctl.signal, mode: 'cors' })
+    .then(function(r){ clearTimeout(timer); if(r && r.ok) return true; throw new Error('bad'); })
+    .catch(function(){
+      clearTimeout(timer);
+      return fetch('https://www.gstatic.com/generate_204?r=' + Math.random(),
+        { cache: 'no-store', mode: 'no-cors' }).then(function(){ return true; }).catch(function(){ return false; });
+    });
+}
+
+function handleConnectivity(ok){
+  var now = Date.now();
+  var open = null;
+  for(var i = data.outages.length - 1; i >= 0; i--){ if(data.outages[i].e == null){ open = data.outages[i]; break; } }
+  if(!ok){
+    if(!open){ data.outages.push({ s: now, e: null }); saveData(); renderOutages(); summary(); }
+    setStatus('off', 'النت واقع');
+  } else {
+    if(open){ open.e = now; saveData(); renderOutages(); summary(); }
+    if(!testing) setStatus('on', 'النت شغال');
+  }
+  lastCheck = now;
+  var base = $('testNote').textContent.split(' · آخر فحص')[0];
+  $('testNote').textContent = base + ' · آخر فحص للاتصال: ' + fmtTime(now);
+}
+
+function checkNow(manual){
+  if(manual) setStatus('busy', 'بنتأكد من الاتصال…');
+  return netCheck(7000).then(function(ok){ handleConnectivity(ok); return ok; });
+}
+
+/* ---------- speed test ---------- */
+var testing = false;
+var abortCtl = null;
+
+function setGauge(valText, label, pct){
+  var ring = $('ring');
+  var c = 326.7;
+  ring.style.strokeDashoffset = String(c * (1 - Math.max(0, Math.min(1, pct))));
+  $('gaugeVal').innerHTML = valText;
+  var plain = String(valText).replace(/<[^>]*>/g, '');
+  $('gaugeVal').style.fontSize = plain.length >= 6 ? '22px' : plain.length === 5 ? '26px' : '';
+  $('gaugeLab').textContent = label;
+}
+
+function measurePing(){
+  var arr = [];
+  var i = 0;
+  function one(){
+    if(i++ >= 5) return Promise.resolve(arr);
+    var t0 = performance.now();
+    return fetch('https://speed.cloudflare.com/__down?bytes=0&r=' + Math.random(),
+        { cache: 'no-store', signal: abortCtl.signal })
+      .then(function(){ arr.push(performance.now() - t0); })
+      .catch(function(e){ if(e && e.name === 'AbortError') throw e; })
+      .then(one);
+  }
+  return one().then(function(a){
+    if(!a.length) return null;
+    a.sort(function(x, y){ return x - y; });
+    return a[Math.floor(a.length / 2)];
+  });
+}
+
+function downloadTest(bytes, onProg){
+  return new Promise(function(resolve, reject){
+    var url = 'https://speed.cloudflare.com/__down?bytes=' + bytes + '&r=' + Math.random();
+    var t0 = 0;
+    fetch(url, { cache: 'no-store', signal: abortCtl.signal })
+      .then(function(res){
+        if(!res.ok) throw new Error('HTTP ' + res.status);
+        if(!res.body || !res.body.getReader){
+          t0 = performance.now();
+          return res.arrayBuffer().then(function(buf){
+            var secs = Math.max((performance.now() - t0) / 1000, 0.001);
+            resolve(buf.byteLength * 8 / secs / 1e6);
+          });
+        }
+        var reader = res.body.getReader();
+        var total = Number(res.headers.get('content-length')) || bytes;
+        var got = 0;
+        function pump(){
+          return reader.read().then(function(r){
+            if(r.done){
+              var secs = Math.max((performance.now() - (t0 || performance.now())) / 1000, 0.001);
+              resolve(got * 8 / secs / 1e6);
+              return;
+            }
+            if(!t0) t0 = performance.now();
+            got += r.value.byteLength;
+            onProg(Math.min(got / total, 1));
+            return pump();
+          });
+        }
+        return pump();
+      })
+      .catch(reject);
+  });
+}
+
+function randomBlob(bytes){
+  var chunk = new Uint8Array(65536);
+  crypto.getRandomValues(chunk);
+  var parts = [];
+  var n = Math.ceil(bytes / chunk.length);
+  for(var i = 0; i < n; i++) parts.push(chunk);
+  return new Blob(parts);
+}
+
+function uploadTest(bytes, onProg){
+  return new Promise(function(resolve, reject){
+    var xhr = new XMLHttpRequest();
+    xhr.open('POST', 'https://speed.cloudflare.com/__up', true);
+    xhr.setRequestHeader('Content-Type', 'application/octet-stream');
+    xhr.timeout = 60000;
+    var t0 = performance.now();
+    xhr.upload.onprogress = function(e){ if(e.lengthComputable) onProg(e.loaded / e.total); };
+    xhr.onload = function(){
+      if(xhr.status < 200 || xhr.status >= 300){ reject(new Error('HTTP ' + xhr.status)); return; }
+      var secs = Math.max((performance.now() - t0) / 1000, 0.001);
+      resolve(bytes * 8 / secs / 1e6);
+    };
+    xhr.onerror = function(){ reject(new Error('upload')); };
+    xhr.ontimeout = function(){ reject(new Error('timeout')); };
+    xhr.send(randomBlob(bytes));
+  });
+}
+
+function pick(arr){
+  if(!arr.length) return 0;
+  if(arr.length === 1) return arr[0];
+  var a = arr.slice(1).slice().sort(function(x, y){ return x - y; });
+  return a[Math.floor(a.length / 2)];
+}
+
+function startTest(){
+  if(testing) return;
+  testing = true;
+  abortCtl = new AbortController();
+  var btn = $('startBtn');
+  btn.disabled = true;
+  btn.textContent = 'بنجرب… (دوس مرتين للإلغاء)';
+  btn.onclick = function(){ if(abortCtl) abortCtl.abort(); };
+  setStatus('busy', 'بنقيس السرعة');
+  setGauge('٠٪', 'بنبدأ…', 0);
+  $('nDown').innerHTML = '—<small>ميجا</small>';
+  $('nUp').innerHTML = '—<small>ميجا</small>';
+  $('nPing').innerHTML = '—<small>م.ث</small>';
+
+  var down = 0, up = 0, ping = null;
+
+  measurePing()
+    .then(function(p){
+      ping = p;
+      if(p != null) $('nPing').innerHTML = n0(p) + '<small>م.ث</small>';
+      setGauge('١٠٪', 'بنقيس التنزيل…', 0.10);
+      var sizes = [1000000, 5000000, 10000000];
+      var results = [];
+      var i = 0;
+      function next(){
+        if(i >= sizes.length) return Promise.resolve();
+        var idx = i++;
+        return downloadTest(sizes[idx], function(f){
+          var base = 0.10 + (idx + f) / sizes.length * 0.50;
+          setGauge(n0(Math.round(base * 100)) + '٪', 'بنقيس التنزيل…', base);
+        }).then(function(sp){
+          results.push(sp);
+          if(sp > 0) $('nDown').innerHTML = fmtSpeed(sp) + '<small>ميجا</small>';
+          if(sp < 8 && idx >= 1) return;
+          return next();
+        });
+      }
+      return next().then(function(){
+        down = pick(results);
+        $('nDown').innerHTML = fmtSpeed(down) + '<small>ميجا</small>';
+        setGauge(fmtSpeed(down), 'ميجا تنزيل', 1);
+        setGauge(fmtSpeed(down), 'ميجا تنزيل · بنقيس الرفع…', 0.62);
+        var ups = [];
+        var upSizes = down >= 25 ? [2000000, 6000000] : [1000000, 3000000];
+        var j = 0;
+        function nextUp(){
+          if(j >= upSizes.length) return Promise.resolve();
+          var k = j++;
+          return uploadTest(upSizes[k], function(f){
+            var base = 0.62 + (k + f) / upSizes.length * 0.34;
+            setGauge(n0(Math.round(base * 100)) + '٪', 'بنقيس الرفع…', base);
+          }).then(function(sp){
+            ups.push(sp);
+            if(sp > 0) $('nUp').innerHTML = fmtSpeed(sp) + '<small>ميجا</small>';
+            return nextUp();
+          });
+        }
+        return nextUp().then(function(){
+          up = pick(ups);
+          if(up > 0) $('nUp').innerHTML = fmtSpeed(up) + '<small>ميجا</small>';
+        });
+      });
+    })
+    .then(function(){
+      setGauge(fmtSpeed(down), 'ميجا تنزيل', 1);
+      $('gaugeLab').textContent = 'خلص الفحص · ' + fmtTime(Date.now());
+      data.tests.push({ t: Date.now(), down: Math.round(down * 10) / 10, up: Math.round(up * 10) / 10, ping: ping == null ? null : Math.round(ping) });
+      saveData();
+      summary(); drawChart(); renderReport();
+      setStatus('on', 'النت شغال');
+    })
+    .catch(function(err){
+      if(err && err.name === 'AbortError'){
+        setGauge('—', 'اتلغى الفحص', 0);
+        setStatus('on', 'النت شغال');
+      } else {
+        setGauge('—', 'الفحص فشل', 0);
+        setStatus('off', 'الفحص فشل — يمكن النت واقع');
+        handleConnectivity(false);
+      }
+    })
+    .then(function(){
+      testing = false;
+      abortCtl = null;
+      btn.disabled = false;
+      btn.textContent = 'ابدأ الفحص';
+      btn.onclick = startTest;
+    });
+}
+
+/* ---------- report ---------- */
+function avg(arr){ if(!arr.length) return 0; var s = 0; arr.forEach(function(v){ s += v; }); return s / arr.length; }
+
+function buildReport(){
+  var since = Date.now() - 7 * 864e5;
+  var tests = data.tests.filter(function(t){ return t.t >= since; });
+  var outs = data.outages.filter(function(o){ return o.s >= since; });
+  if(!tests.length && !outs.length) return 'لسه مفيش قياسات في آخر ٧ أيام. اعمل فحص الأول.';
+
+  var lines = [];
+  lines.push('تقرير سرعة الإنترنت — البيت');
+  lines.push('آخر ٧ أيام · اتوليد ' + fmtFull(Date.now()));
+  lines.push('');
+  if(tests.length){
+    var d = tests.map(function(t){ return t.down || 0; }).filter(function(v){ return v > 0; });
+    var u = tests.map(function(t){ return t.up || 0; }).filter(function(v){ return v > 0; });
+    var pg = tests.map(function(t){ return t.ping; }).filter(function(v){ return v != null; });
+    lines.push('عدد القياسات: ' + n0(tests.length));
+    lines.push('التنزيل (ميجا/ث): المتوسط ' + fmtSpeed(avg(d)) + ' · أقل ' + fmtSpeed(Math.min.apply(null, d)) + ' · أعلى ' + fmtSpeed(Math.max.apply(null, d)));
+    if(u.length) lines.push('الرفع (ميجا/ث): المتوسط ' + fmtSpeed(avg(u)) + ' · أقل ' + fmtSpeed(Math.min.apply(null, u)) + ' · أعلى ' + fmtSpeed(Math.max.apply(null, u)));
+    if(pg.length) lines.push('التأخير (مللي ثانية): المتوسط ' + n0(avg(pg)));
+    lines.push('');
+  }
+  var totalMs = 0;
+  outs.forEach(function(o){ totalMs += (o.e == null ? Date.now() : o.e) - o.s; });
+  lines.push('الانقطاعات: ' + n0(outs.length) + ' مرة' + (totalMs ? ' · إجمالي ' + fmtDur(totalMs) : ''));
+  outs.slice(-8).reverse().forEach(function(o){
+    lines.push('• ' + fmtFull(o.s) + ' — ' + (o.e == null ? 'مستمر' : fmtDur(o.e - o.s)));
+  });
+  return lines.join('\n');
+}
+
+function renderReport(){ $('reportText').textContent = buildReport(); }
+
+function buildCSV(){
+  var rows = [['date_time','download_mbps','upload_mbps','ping_ms']];
+  data.tests.forEach(function(t){
+    var d = new Date(t.t);
+    var pad = function(x){ return (x < 10 ? '0' : '') + x; };
+    rows.push([d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()),
+      t.down || 0, t.up || 0, (t.ping == null ? '' : t.ping)]);
+  });
+  rows.push([]);
+  rows.push(['outage_start','outage_end','duration_minutes']);
+  data.outages.forEach(function(o){
+    var s = new Date(o.s), e = o.e ? new Date(o.e) : null;
+    var f = function(d){ return d ? (d.getFullYear() + '-' + ('0'+(d.getMonth()+1)).slice(-2) + '-' + ('0'+d.getDate()).slice(-2) + ' ' + ('0'+d.getHours()).slice(-2) + ':' + ('0'+d.getMinutes()).slice(-2)) : 'ongoing'; };
+    rows.push([f(s), f(e), Math.round(((o.e == null ? Date.now() : o.e) - o.s) / 60000)]);
+  });
+  return rows.map(function(r){ return r.join(','); }).join('\n');
+}
+
+/* ---------- events ---------- */
+function initEvents(){
+  $('startBtn').onclick = startTest;
+  $('checkBtn').onclick = function(){ checkNow(true); };
+  $('copyBtn').onclick = function(){
+    var txt = buildReport();
+    var btn = this, old = btn.textContent;
+    function done(ok){ btn.textContent = ok ? 'اتنسخ ✓' : 'مقدرناش ننسخ'; setTimeout(function(){ btn.textContent = old; }, 1800); }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){ done(true); }).catch(function(){ done(false); });
+    } else { done(false); }
+  };
+  $('csvBtn').onclick = function(){
+    try{
+      var blob = new Blob(['\ufeff' + buildCSV()], { type: 'text/csv;charset=utf-8' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'net-report-' + new Date().toISOString().slice(0,10) + '.csv';
+      document.body.appendChild(a); a.click();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    }catch(e){}
+  };
+  var wipe = $('wipeBtn'), armed = false, t = null;
+  wipe.onclick = function(){
+    if(!armed){
+      armed = true; wipe.textContent = 'متأكد؟ دوس تاني';
+      t = setTimeout(function(){ armed = false; wipe.textContent = 'امسح كل البيانات'; }, 4000);
+      return;
+    }
+    clearTimeout(t); armed = false; wipe.textContent = 'امسح كل البيانات';
+    data = { tests: [], outages: [] };
+    try{ localStorage.removeItem(KEY); }catch(e){}
+    summary(); renderOutages(); drawChart(); renderReport();
+    setGauge('—', 'جاهز للفحص', 0);
+    $('nDown').innerHTML = '—<small>ميجا</small>';
+    $('nUp').innerHTML = '—<small>ميجا</small>';
+    $('nPing').innerHTML = '—<small>م.ث</small>';
+  };
+  $('clearOutBtn').onclick = function(){
+    data.outages = [];
+    saveData(); renderOutages(); summary(); renderReport();
+  };
+  var seg = $('rangeSeg');
+  seg.addEventListener('click', function(e){
+    var b = e.target.closest('button');
+    if(!b) return;
+    Array.prototype.forEach.call(seg.children, function(x){ x.classList.remove('on'); });
+    b.classList.add('on');
+    chartDays = Number(b.getAttribute('data-days')) || 0;
+    drawChart();
+  });
+  window.addEventListener('resize', drawChart);
+  document.addEventListener('visibilitychange', function(){
+    if(document.visibilityState === 'visible'){ checkNow(false); }
+  });
+  setInterval(function(){
+    if(document.visibilityState === 'visible' && !testing) checkNow(false);
+  }, 30000);
+}
+
+/* ---------- demo data (only with ?demo) ---------- */
+function seedDemo(){
+  var now = Date.now();
+  var base = [12, 22, 8, 31, 18, 5, 27, 14, 35, 9, 21, 41, 16, 7, 26, 19];
+  base.forEach(function(v, i){
+    var t = now - (base.length - 1 - i) * 15 * 3600e3;
+    data.tests.push({ t: t, down: v + (i % 3) * 0.4, up: Math.max(1, v / 7), ping: 25 + (i % 5) * 6 });
+  });
+  data.outages.push(
+    { s: now - 26 * 3600e3, e: now - 26 * 3600e3 + 7 * 60e3 },
+    { s: now - 9 * 3600e3, e: now - 9 * 3600e3 + 2 * 60e3 },
+    { s: now - 3 * 3600e3, e: null }
+  );
+}
+
+/* ---------- init ---------- */
+loadData();
+if(/[?&]demo/.test(location.search) && data.tests.length === 0) seedDemo();
+summary();
+renderOutages();
+drawChart();
+renderReport();
+var _last = data.tests[data.tests.length - 1];
+if(_last) setGauge(fmtSpeed(_last.down), 'آخر قياس · ' + fmtTime(_last.t), 1); else setGauge('—', 'جاهز للفحص', 0);
+initEvents();
+checkNow(false);
+})();
+</script>
+</body>
+</html>
