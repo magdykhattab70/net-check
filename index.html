@@ -778,7 +778,7 @@ function initEvents(){
       try{
         var r = document.createRange(); r.selectNodeContents($('routerAddr'));
         var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
-        var ok = document.execCommand('copy'); sel.removeAllRanges(); return ok;
+        var ok = document.execCommand('copy'); if(ok) sel.removeAllRanges(); return ok;
       }catch(e){ return false; }
     }
     if(navigator.clipboard && navigator.clipboard.writeText){
