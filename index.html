@@ -125,6 +125,8 @@ pre.report{white-space:pre-wrap;word-break:break-word;font-family:inherit;font-s
 .warn.show{display:block}
 footer{color:var(--mut);font-size:11.5px;text-align:center;padding:14px 8px 6px;line-height:1.7}
 .tiny{font-size:11.5px;color:var(--mut);margin:8px 2px 0}
+.data-note{font-size:11.5px;line-height:1.7;color:#a8bccd;margin:10px 2px 0;padding:9px 11px;
+  border-radius:13px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.055)}
 .addr{display:flex;align-items:center;gap:10px;margin:2px 0 12px}
 .addrText{flex:1;text-align:center;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
   font-size:26px;font-weight:800;letter-spacing:1px;padding:14px 10px;border-radius:16px;
@@ -166,7 +168,7 @@ footer{color:var(--mut);font-size:11.5px;text-align:center;padding:14px 8px 6px;
     <div class="tile t1"><p class="k">آخر قياس</p><div class="v" id="tLast">—</div></div>
     <div class="tile t2"><p class="k">أعلى تنزيل</p><div class="v" id="tBest">—</div></div>
     <div class="tile t3"><p class="k">أقل تنزيل</p><div class="v" id="tWorst">—</div></div>
-    <div class="tile t4"><p class="k">انقطاعات</p><div class="v" id="tOut">٠</div></div>
+    <div class="tile t4"><p class="k">انقطاعات مسجّلة</p><div class="v" id="tOut">٠</div></div>
   </section>
 
   <section class="card hero">
@@ -197,6 +199,7 @@ footer{color:var(--mut);font-size:11.5px;text-align:center;padding:14px 8px 6px;
       <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#04211f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11l-1 8.5 8.5-11.5H12l1-8.5Z"/></svg>
       ابدأ الفحص
     </button>
+    <p class="data-note">الفحص بيستهلك من باقة النت: لحد ٢٤ ميجا تقريبًا (١٦ تنزيل + ٨ رفع). على خط محدود الباقة، مرة أو مرتين في اليوم كفاية.</p>
     <p class="tiny" id="testNote">آخر فحص: —</p>
   </section>
 
@@ -213,8 +216,8 @@ footer{color:var(--mut);font-size:11.5px;text-align:center;padding:14px 8px 6px;
   </section>
 
 <section class="card">
-    <h2><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 2.4 17.4A2 2 0 0 0 4.1 20.4h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg></span>الانقطاعات</h2>
-    <p class="hint">الصفحة بتتأكد إن النت شغال كل ما تفتحها، وكل ٣٠ ثانية وهي مفتوحة.</p>
+    <h2><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 2.4 17.4A2 2 0 0 0 4.1 20.4h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg></span>انقطاعات مسجّلة</h2>
+    <p class="hint">ده سجل «انقطاعات مسجّلة والصفحة مفتوحة» — مش سجل متواصل للخط. الصفحة بتختبر الاتصال كل ما تفتحها وكل ٣٠ ثانية وهي في المقدمة، والآيفون بيوقف التابات في الخلفية فمش بيتسجل حاجة وقتها.</p>
     <div class="list" id="outList"></div>
     <div class="btnrow">
       <button class="btn ghost small" id="checkBtn" type="button">افحص دلوقتي</button>
@@ -267,7 +270,7 @@ footer{color:var(--mut);font-size:11.5px;text-align:center;padding:14px 8px 6px;
   <section class="card">
     <h2><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#8fa3b8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg></span>ملاحظات</h2>
     <p class="note" style="margin-top:0">القياس تقديري من المتصفح، وممكن يختلف شوية عن تطبيق Speedtest. اللي بيفرق في الشكوى هو التكرار: قياس كل يوم في نفس الوقت، وسجل الانقطاعات.</p>
-    <p class="note">الانقطاع بيتسجل وقت ما الصفحة مفتوحة (فحص كل ٣٠ ثانية). لو النت قطع والصفحة مقفولة، مش هيتسجل — فسيبها مفتوحة في تاب وانت في البيت.</p>
+    <p class="note">الانقطاعات مسجّلة والصفحة مفتوحة بس: لو النت قطع والصفحة مقفولة أو في الخلفية، مش هيتسجل — فسيبها مفتوحة في تاب وانت في البيت.</p>
     <p class="note">البيانات متخزنة على الموبايل نفسه (localStorage) ومش بتطلع لأي حد. لو مسحت بيانات المتصفح بتتمسح معاها.</p>
     <button class="btn ghost small" id="wipeBtn" type="button" style="margin-top:12px">امسح كل البيانات</button>
   </section>
@@ -739,7 +742,8 @@ function buildReport(){
   }
   var totalMs = 0;
   outs.forEach(function(o){ totalMs += (o.e == null ? Date.now() : o.e) - o.s; });
-  lines.push('الانقطاعات: ' + n0(outs.length) + ' مرة' + (totalMs ? ' · إجمالي ' + fmtDur(totalMs) : ''));
+  lines.push('انقطاعات مسجّلة والصفحة مفتوحة: ' + n0(outs.length) + ' مرة' + (totalMs ? ' · إجمالي ' + fmtDur(totalMs) : ''));
+  lines.push('(ده اللي اتسجل وقت ما الصفحة كانت مفتوحة وفي المقدمة بس — الآيفون بيوقف التابات في الخلفية)');
   outs.slice(-8).reverse().forEach(function(o){
     lines.push('• ' + fmtFull(o.s) + ' — ' + (o.e == null ? 'مستمر' : fmtDur(o.e - o.s)));
   });
@@ -757,7 +761,8 @@ function buildCSV(){
       t.down || 0, t.up || 0, (t.ping == null ? '' : t.ping)]);
   });
   rows.push([]);
-  rows.push(['outage_start','outage_end','duration_minutes']);
+  rows.push(['# note: outages are recorded only while the page was open and visible - not a continuous line-outage log']);
+  rows.push(['recorded_outage_start','recorded_outage_end','duration_minutes']);
   data.outages.forEach(function(o){
     var s = new Date(o.s), e = o.e ? new Date(o.e) : null;
     var f = function(d){ return d ? (d.getFullYear() + '-' + ('0'+(d.getMonth()+1)).slice(-2) + '-' + ('0'+d.getDate()).slice(-2) + ' ' + ('0'+d.getHours()).slice(-2) + ':' + ('0'+d.getMinutes()).slice(-2)) : 'ongoing'; };
